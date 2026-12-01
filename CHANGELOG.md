@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The contract of the settings of the server is the current one:** it has `grbl_laser_pause_confirm` (a paused job on a laser asks apart before the beam is switched on again; on by default, set in `server.cfg`, shown on the screen read only; not tried on a machine). No other change.
+
 ## [0.1.7] - GSL3680 touch with a table you provide - firmware not tested on hardware
 
 - **A generated file of the fonts names this project again.** No other change.
