@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-NODE-BUNGARD-HMI - tests/test_parity.cpp
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // EH3D-NODE-BUNGARD-HMI - host tests of what the screen shares with the desktop program: the bar of the tool changer (places, chaining), the card of the work in hand, the stages
 // of a job that drills and routes, the panel that moves the machine by hand and the settings of all of them.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.

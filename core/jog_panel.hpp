@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-NODE-BUNGARD-HMI - core/jog_panel.hpp
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // EH3D-NODE-BUNGARD-HMI - core/jog_panel.hpp
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 // The panel that moves the machine by hand, without a screen: a cross for X and Y and a column for Z, steps of 0.01, 0.1, 1, 10 and 50 mm (the list is in hmi.cfg), one step per

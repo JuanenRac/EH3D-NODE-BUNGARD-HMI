@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-NODE-BUNGARD-HMI - core/job_card.hpp
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // EH3D-NODE-BUNGARD-HMI - core/job_card.hpp
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
 // The card of the work in hand, the way the desktop program shows it under the bar of progress: four blocks. 1) the tool and its step (number, diameter, place in the bar, hole

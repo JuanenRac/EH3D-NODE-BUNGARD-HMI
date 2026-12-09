@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-NODE-BUNGARD-HMI - tests/test_more.cpp
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // EH3D-NODE-BUNGARD-HMI - more host tests of the small rules of the screen: the languages and their fall-backs, the sound files that an operator puts on the card, the notices, the memory of
 // the job that is running, the turn of the panel, the files of the card and the kind of machine.
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D). GPL-3.0-or-later.
