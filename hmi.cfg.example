@@ -26,6 +26,9 @@ table_width_mm = 0
 table_depth_mm = 0
 # write-only, 8..64 characters
 token =
+# write-only: the key of the station of this screen (eh3dst_..., Studio registers it in Security, Stations); with it the login counts as made at the machine, which the
+# server asks for to start a job when auth_start_needs_station is on
+server_station_key =
 
 # the safety switches (every default is the conservative one)
 # a move or a spindle order asks for a confirmation on the screen
