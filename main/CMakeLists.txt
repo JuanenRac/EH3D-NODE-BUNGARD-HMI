@@ -3,3 +3,5 @@ idf_component_register(
     INCLUDE_DIRS "." ".."
     PRIV_REQUIRES mbedtls driver app_update esp_app_format esp_timer spiffs nvs_flash esp_lcd esp_http_client fatfs sdmmc esp_driver_sdmmc esp_hw_support
 )
+# the bar of the pages names the machine of this screen
+target_compile_definitions(${COMPONENT_LIB} PRIVATE EH3D_SCREEN_TITLE="EH3D  BUNGARD")

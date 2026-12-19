@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The screen takes from the generic one the login with a user and a password (`server_user`, `server_password`, `server_timeout_s`, `server_retries`, `server_mdns`), the machines of the plugins in the fleet page, the refusals of the server in the language of the screen and G-code programs counted without a unit.
+- `machine_kind = laser` or `pnp` now shows the plain jog pad and hides what belongs to a CNC machine (tool card, tool changer bar, spindle override, visual check).
 - **The documents count the 140 settings of the contract:** `docs/SETTINGS_CONTRACT.md` and the README in the eight languages said 111 settings (57 in the file only, 20 through the policy and 34 through the settings route) and now say 140 (69 in the file only, 31 through the policy and 40 through the settings route, 8 of which take any value and 7 of those are the ones the screen may send), as the tests already counted. The unused global `g_selected_file` of `main/ui.cpp`, which the build warned about, is removed. Nothing was tried on a screen.
 
 ## [0.2.1] - The bar of the position shows where a CNC machine is, read only

@@ -104,6 +104,7 @@ struct FlowState {
     std::string next;       // the name of the file of the program that comes next, empty when none
     std::string message;    // why the job stopped, as the server says it
     std::string resumed_from;  // the id of the stopped job that the job in turn goes on from, empty when none
+    bool gcode = false;     // the program in turn is a G-code one: its counts are lines, shown without a unit
 };
 /// Shows where the job is: what a stopped job did and the button to go on from there, and the program that comes next.
 void show_flow(const FlowState& flow, const hmi::Settings& settings);

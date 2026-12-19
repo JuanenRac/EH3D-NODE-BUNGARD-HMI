@@ -27,6 +27,10 @@ LV_FONT_DECLARE(eh3d_font_24)
 
 namespace ui {
 
+#ifndef EH3D_SCREEN_TITLE
+#define EH3D_SCREEN_TITLE "EH3D"  // what the bar of the pages says; a screen of one machine sets its own in main/CMakeLists.txt
+#endif
+
 namespace {
 
 const lv_color_t kBg = LV_COLOR_MAKE(0x14, 0x11, 0x0d);
@@ -41,6 +45,7 @@ const lv_color_t kOld = LV_COLOR_MAKE(0xe8, 0xa4, 0x20);
 void (*g_post)(const Request&) = nullptr;
 hmi::Layout g_layout;
 constexpr int kPages = 6;  // machine, job, viewer, machines and stations, settings, quality check
+int g_pages_n = 5;         // the quality check is the sixth page and only a machine with the camera of the drill head has it
 lv_obj_t* g_pages[kPages] = {nullptr};
 lv_obj_t* g_tabs[kPages] = {nullptr};
 lv_obj_t* g_armed = nullptr;
@@ -198,7 +203,7 @@ void on_cancel(lv_event_t*) { Request r; r.what = What::Cancel; send(r); }
 void on_action(lv_event_t* e) { send_action(*static_cast<const hmi::Action*>(lv_event_get_user_data(e))); }
 
 void show_page(int idx) {
-    for (int i = 0; i < kPages; ++i) {
+    for (int i = 0; i < g_pages_n; ++i) {
         if (i == idx) lv_obj_remove_flag(g_pages[i], LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(g_pages[i], LV_OBJ_FLAG_HIDDEN);
         lv_obj_set_style_border_color(g_tabs[i], i == idx ? kAmber : kDim, 0);
     }
@@ -429,6 +434,9 @@ const hmi::Action kStart{hmi::Kind::Start, "start job", 0, hmi::Op::StartJob};
 const hmi::Action kPause{hmi::Kind::Pause, "pause", 0, hmi::Op::Pause};
 const hmi::Action kContinue{hmi::Kind::Motion, "resume job", 0, hmi::Op::ResumeJob};
 const hmi::Action kToolChanged{hmi::Kind::Motion, "tool changed", 0, hmi::Op::ToolChanged};
+const hmi::Action kJog[6] = {{hmi::Kind::Motion, "jog X -"}, {hmi::Kind::Motion, "jog X +"}, {hmi::Kind::Motion, "jog Y -"},
+                             {hmi::Kind::Motion, "jog Y +"}, {hmi::Kind::Motion, "jog Z -"}, {hmi::Kind::Motion, "jog Z +"}};
+const hmi::Action kHome{hmi::Kind::Motion, "home"};
 hmi::Action g_spindle_action{hmi::Kind::Spindle, "spindle on", 0, hmi::Op::SpindleOn};  // the turns come from the setting `spindle_rpm`; the gate cuts them to what the spindle gives
 
 void remember_move(lv_obj_t* b) {
@@ -506,11 +514,21 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     lv_obj_set_flex_flow(top, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_flex_align(top, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_t* title = lv_label_create(top);
-    lv_label_set_text(title, g_version.empty() ? "EH3D  BUNGARD" : (std::string("EH3D  BUNGARD ") + g_version).c_str());
+    lv_label_set_text(title, g_version.empty() ? EH3D_SCREEN_TITLE : (std::string(EH3D_SCREEN_TITLE " ") + g_version).c_str());
     lv_obj_set_style_text_color(title, kAmber, 0);
     const T names[5] = {T::Machine, T::Job, T::Viewer, T::Fleet, T::Settings};
     g_q_lang = s.language;
-    for (int i = 0; i < kPages; ++i) {
+    // the panel that moves the machine by hand, the card of the work and the bar of the tool changer belong to a CNC machine; the others get the plain pad
+    const bool cnc = s.machine == hmi::MachineKind::Cnc;
+    const bool with_quality = hmi::controls_for(s.machine).quality_check;
+    g_pages_n = with_quality ? kPages : kPages - 1;
+    g_hud = nullptr;
+    for (lv_obj_t*& block : g_card_blocks) block = nullptr;
+    g_jog_box = nullptr;
+    g_jog_label = nullptr;
+    g_rack_box = nullptr;
+    g_q_badge = nullptr;
+    for (int i = 0; i < g_pages_n; ++i) {
         g_tabs[i] = lv_button_create(top);
         lv_obj_set_style_bg_opa(g_tabs[i], LV_OPA_TRANSP, 0);
         lv_obj_set_style_border_width(g_tabs[i], 2, 0);
@@ -546,7 +564,7 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     lv_obj_remove_style_all(body);
     lv_obj_set_width(body, LV_PCT(100));
     lv_obj_set_flex_grow(body, 1);
-    for (int i = 0; i < kPages; ++i) {
+    for (int i = 0; i < g_pages_n; ++i) {
         g_pages[i] = lv_obj_create(body);
         lv_obj_remove_style_all(g_pages[i]);
         lv_obj_set_size(g_pages[i], LV_PCT(100), LV_PCT(100));
@@ -559,25 +577,27 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     lv_obj_t* job = card(g_pages[0], hmi::text(T::Job, s.language));
     lv_obj_set_size(job, col_w, layout.portrait ? 180 : LV_PCT(100));
     // the model of the machine, the tool at work with its holes (cuts) done, the next tool, the tools finished and the time left
-    g_hud = lv_label_create(job);
-    lv_obj_set_width(g_hud, LV_PCT(100));
-    lv_label_set_long_mode(g_hud, LV_LABEL_LONG_WRAP);
-    lv_label_set_text(g_hud, "");
-    {
-        // the four blocks: the tool and its step, the times, the position and the depth, the counters
-        lv_obj_t* blocks = lv_obj_create(job);
-        lv_obj_remove_style_all(blocks);
-        lv_obj_set_size(blocks, LV_PCT(100), LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(blocks, LV_FLEX_FLOW_ROW_WRAP);
-        lv_obj_set_style_pad_gap(blocks, 8, 0);
-        for (int i = 0; i < 4; ++i) {
-            lv_obj_t* box = lv_obj_create(blocks);
-            lv_obj_remove_style_all(box);
-            lv_obj_set_size(box, LV_PCT(48), LV_SIZE_CONTENT);
-            g_card_blocks[i] = lv_label_create(box);
-            lv_obj_set_width(g_card_blocks[i], LV_PCT(100));
-            lv_label_set_long_mode(g_card_blocks[i], LV_LABEL_LONG_WRAP);
-            lv_label_set_text(g_card_blocks[i], "");
+    if (cnc && s.tool_bar) {
+        g_hud = lv_label_create(job);
+        lv_obj_set_width(g_hud, LV_PCT(100));
+        lv_label_set_long_mode(g_hud, LV_LABEL_LONG_WRAP);
+        lv_label_set_text(g_hud, "");
+        {
+            // the four blocks: the tool and its step, the times, the position and the depth, the counters
+            lv_obj_t* blocks = lv_obj_create(job);
+            lv_obj_remove_style_all(blocks);
+            lv_obj_set_size(blocks, LV_PCT(100), LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(blocks, LV_FLEX_FLOW_ROW_WRAP);
+            lv_obj_set_style_pad_gap(blocks, 8, 0);
+            for (int i = 0; i < 4; ++i) {
+                lv_obj_t* box = lv_obj_create(blocks);
+                lv_obj_remove_style_all(box);
+                lv_obj_set_size(box, LV_PCT(48), LV_SIZE_CONTENT);
+                g_card_blocks[i] = lv_label_create(box);
+                lv_obj_set_width(g_card_blocks[i], LV_PCT(100));
+                lv_label_set_long_mode(g_card_blocks[i], LV_LABEL_LONG_WRAP);
+                lv_label_set_text(g_card_blocks[i], "");
+            }
         }
     }
     lv_obj_t* plan = card(g_pages[0], "2D");
@@ -586,63 +606,72 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     lv_obj_set_size(jog, col_w, layout.portrait ? 380 : LV_PCT(100));
     lv_obj_set_flex_flow(jog, LV_FLEX_FLOW_ROW_WRAP);
     // the panel that moves the machine by hand: the cross of X and Y, the column of Z, the steps, the mode, the speeds and the four places
-    g_jog_box = jog;
-    g_jog_step_count = 0;
-    g_jog_save_mode = false;
-    {
-        lv_obj_t* row = lv_obj_create(jog);
-        lv_obj_remove_style_all(row);
-        lv_obj_set_size(row, LV_PCT(100), LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
-        lv_obj_set_style_pad_gap(row, 12, 0);
-        lv_obj_t* cross = lv_obj_create(row);
-        lv_obj_remove_style_all(cross);
-        lv_obj_set_size(cross, 3 * 84 + 8, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(cross, LV_FLEX_FLOW_ROW_WRAP);
-        lv_obj_set_style_pad_gap(cross, 4, 0);
-        spacer(cross);
-        jog_arrow(cross, "Y " LV_SYMBOL_UP, 3);
-        spacer(cross);
-        jog_arrow(cross, "X " LV_SYMBOL_LEFT, 0);
-        remember_move(icon_button(cross, LV_SYMBOL_HOME, on_jog_home, nullptr, kSlate, 84, 64));
-        jog_arrow(cross, "X " LV_SYMBOL_RIGHT, 1);
-        spacer(cross);
-        jog_arrow(cross, "Y " LV_SYMBOL_DOWN, 2);
-        spacer(cross);
-        lv_obj_t* zcol = lv_obj_create(row);
-        lv_obj_remove_style_all(zcol);
-        lv_obj_set_size(zcol, 84, LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(zcol, LV_FLEX_FLOW_COLUMN);
-        lv_obj_set_style_pad_gap(zcol, 4, 0);
-        jog_arrow(zcol, "Z " LV_SYMBOL_UP, 5);
-        remember_move(icon_button(zcol, LV_SYMBOL_REFRESH, on_action, &g_spindle_action, kSlate, 84, 64));
-        jog_arrow(zcol, "Z " LV_SYMBOL_DOWN, 4);
-        // the steps (the list is in hmi.cfg), the mode and the three speeds
-        lv_obj_t* steps = lv_obj_create(jog);
-        lv_obj_remove_style_all(steps);
-        lv_obj_set_size(steps, LV_PCT(100), LV_SIZE_CONTENT);
-        lv_obj_set_flex_flow(steps, LV_FLEX_FLOW_ROW_WRAP);
-        lv_obj_set_style_pad_gap(steps, 6, 0);
-        for (std::size_t i = 0; i < s.jog_steps.size() && i < 8; ++i) {
-            char label[24];
-            std::snprintf(label, sizeof label, "%g", s.jog_steps[i]);
-            g_jog_steps[i] = chip(steps, label, on_jog_step, static_cast<int>(i), 72);
-            ++g_jog_step_count;
+    if (cnc) {
+        g_jog_box = jog;
+        g_jog_step_count = 0;
+        g_jog_save_mode = false;
+        {
+            lv_obj_t* row = lv_obj_create(jog);
+            lv_obj_remove_style_all(row);
+            lv_obj_set_size(row, LV_PCT(100), LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+            lv_obj_set_style_pad_gap(row, 12, 0);
+            lv_obj_t* cross = lv_obj_create(row);
+            lv_obj_remove_style_all(cross);
+            lv_obj_set_size(cross, 3 * 84 + 8, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(cross, LV_FLEX_FLOW_ROW_WRAP);
+            lv_obj_set_style_pad_gap(cross, 4, 0);
+            spacer(cross);
+            jog_arrow(cross, "Y " LV_SYMBOL_UP, 3);
+            spacer(cross);
+            jog_arrow(cross, "X " LV_SYMBOL_LEFT, 0);
+            remember_move(icon_button(cross, LV_SYMBOL_HOME, on_jog_home, nullptr, kSlate, 84, 64));
+            jog_arrow(cross, "X " LV_SYMBOL_RIGHT, 1);
+            spacer(cross);
+            jog_arrow(cross, "Y " LV_SYMBOL_DOWN, 2);
+            spacer(cross);
+            lv_obj_t* zcol = lv_obj_create(row);
+            lv_obj_remove_style_all(zcol);
+            lv_obj_set_size(zcol, 84, LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(zcol, LV_FLEX_FLOW_COLUMN);
+            lv_obj_set_style_pad_gap(zcol, 4, 0);
+            jog_arrow(zcol, "Z " LV_SYMBOL_UP, 5);
+            remember_move(icon_button(zcol, LV_SYMBOL_REFRESH, on_action, &g_spindle_action, kSlate, 84, 64));
+            jog_arrow(zcol, "Z " LV_SYMBOL_DOWN, 4);
+            // the steps (the list is in hmi.cfg), the mode and the three speeds
+            lv_obj_t* steps = lv_obj_create(jog);
+            lv_obj_remove_style_all(steps);
+            lv_obj_set_size(steps, LV_PCT(100), LV_SIZE_CONTENT);
+            lv_obj_set_flex_flow(steps, LV_FLEX_FLOW_ROW_WRAP);
+            lv_obj_set_style_pad_gap(steps, 6, 0);
+            for (std::size_t i = 0; i < s.jog_steps.size() && i < 8; ++i) {
+                char label[24];
+                std::snprintf(label, sizeof label, "%g", s.jog_steps[i]);
+                g_jog_steps[i] = chip(steps, label, on_jog_step, static_cast<int>(i), 72);
+                ++g_jog_step_count;
+            }
+            g_jog_mode = chip(steps, hmi::text(T::Continuous, s.language), on_jog_mode, 0, 170);
+            for (int i = 0; i < 3; ++i) g_jog_speeds[i] = chip(steps, "", on_jog_speed, i, 96);
+            for (int i = 0; i < 4; ++i) {
+                char label[8];
+                std::snprintf(label, sizeof label, "P%d", i + 1);
+                g_jog_places[i] = chip(steps, label, on_jog_place, i, 72);
+            }
+            g_jog_save = icon_button(steps, LV_SYMBOL_SAVE, on_jog_save, nullptr, kSlate, 72, 48);
+            lv_obj_set_style_border_color(g_jog_save, kAmber, 0);
+            lv_obj_set_style_border_width(g_jog_save, 0, 0);
+            g_jog_label = lv_label_create(jog);
+            lv_obj_set_width(g_jog_label, LV_PCT(100));
+            lv_label_set_long_mode(g_jog_label, LV_LABEL_LONG_WRAP);
+            lv_label_set_text(g_jog_label, "");
         }
-        g_jog_mode = chip(steps, hmi::text(T::Continuous, s.language), on_jog_mode, 0, 170);
-        for (int i = 0; i < 3; ++i) g_jog_speeds[i] = chip(steps, "", on_jog_speed, i, 96);
-        for (int i = 0; i < 4; ++i) {
-            char label[8];
-            std::snprintf(label, sizeof label, "P%d", i + 1);
-            g_jog_places[i] = chip(steps, label, on_jog_place, i, 72);
-        }
-        g_jog_save = icon_button(steps, LV_SYMBOL_SAVE, on_jog_save, nullptr, kSlate, 72, 48);
-        lv_obj_set_style_border_color(g_jog_save, kAmber, 0);
-        lv_obj_set_style_border_width(g_jog_save, 0, 0);
-        g_jog_label = lv_label_create(jog);
-        lv_obj_set_width(g_jog_label, LV_PCT(100));
-        lv_label_set_long_mode(g_jog_label, LV_LABEL_LONG_WRAP);
-        lv_label_set_text(g_jog_label, "");
+    } else {
+        // the jog pad: the letter of the axis and an arrow, which mean the same in every language
+        static const char* const arrows[6] = {"X " LV_SYMBOL_LEFT, "X " LV_SYMBOL_RIGHT, "Y " LV_SYMBOL_DOWN, "Y " LV_SYMBOL_UP, "Z " LV_SYMBOL_DOWN, "Z " LV_SYMBOL_UP};
+        for (int i = 0; i < 6; ++i) remember_move(icon_button(jog, arrows[i], on_action, const_cast<hmi::Action*>(&kJog[i]), kSlate, 120, 80));
+        remember_move(icon_button(jog, LV_SYMBOL_HOME, on_action, const_cast<hmi::Action*>(&kHome), kSlate, 120, 80));
+        // only a machine with a spindle gets the button that starts it: the screen never fires a laser or starts a pick and place head
+        if (hmi::controls_for(s.machine).spindle) remember_move(icon_button(jog, LV_SYMBOL_REFRESH, on_action, &g_spindle_action, kSlate, 120, 80));
     }
 
     // job: the files of the microSD card, and the button that sends the chosen one to the server as a job
@@ -665,18 +694,20 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     lv_obj_set_flex_flow(g_tools_box, LV_FLEX_FLOW_ROW_WRAP);
     lv_obj_set_style_pad_gap(g_tools_box, 6, 0);
     // the bar of the tool changer: a square for every tool of the job with its place, and the window to say where each tool is (shown only on a machine with the changer)
-    g_rack_box = lv_obj_create(side);
-    lv_obj_remove_style_all(g_rack_box);
-    lv_obj_set_size(g_rack_box, LV_PCT(100), LV_SIZE_CONTENT);
-    lv_obj_set_flex_flow(g_rack_box, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_style_pad_gap(g_rack_box, 6, 0);
-    g_rack_open = button(side, hmi::text(T::RackTitle, s.language), on_rack_open, nullptr, kSlate, 300, 56);
-    lv_obj_add_flag(g_rack_open, LV_OBJ_FLAG_HIDDEN);
-    g_rack_note = lv_label_create(side);
-    lv_obj_set_width(g_rack_note, LV_PCT(100));
-    lv_label_set_long_mode(g_rack_note, LV_LABEL_LONG_WRAP);
-    lv_obj_set_style_text_color(g_rack_note, kBad, 0);
-    lv_label_set_text(g_rack_note, "");
+    if (cnc) {
+        g_rack_box = lv_obj_create(side);
+        lv_obj_remove_style_all(g_rack_box);
+        lv_obj_set_size(g_rack_box, LV_PCT(100), LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(g_rack_box, LV_FLEX_FLOW_ROW_WRAP);
+        lv_obj_set_style_pad_gap(g_rack_box, 6, 0);
+        g_rack_open = button(side, hmi::text(T::RackTitle, s.language), on_rack_open, nullptr, kSlate, 300, 56);
+        lv_obj_add_flag(g_rack_open, LV_OBJ_FLAG_HIDDEN);
+        g_rack_note = lv_label_create(side);
+        lv_obj_set_width(g_rack_note, LV_PCT(100));
+        lv_label_set_long_mode(g_rack_note, LV_LABEL_LONG_WRAP);
+        lv_obj_set_style_text_color(g_rack_note, kBad, 0);
+        lv_label_set_text(g_rack_note, "");
+    }
     // where the job is: what a stopped job did, the button that goes on from there, and the program that comes next
     g_flow_label = lv_label_create(side);
     lv_obj_set_width(g_flow_label, LV_PCT(100));
@@ -722,7 +753,7 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     }
 
     // the spindle: an order for more turns than the spindle gives is cut to its top speed (clip) or refused (refuse); kept until the next start, hmi.cfg holds the lasting choice
-    {
+    if (hmi::controls_for(s.machine).spindle) {
         lv_obj_t* box = card(set, hmi::text(T::Spindle, s.language));
         lv_obj_set_size(box, LV_PCT(100), LV_SIZE_CONTENT);
         g_over_label = button(box, hmi::text(g_over_refuse ? T::OverRefuse : T::OverClip, s.language), on_spindle_over, nullptr, kSlate, 220, 64);
@@ -765,7 +796,7 @@ void build(const hmi::Settings& s, const hmi::Layout& layout, void (*post)(const
     }
 
     // quality check: the verdict, big enough to read from across the room, what was found, and the controls of the ring of LEDs and of the check
-    {
+    if (with_quality) {
         using hmi::Q;
         const hmi::Lang lang = s.language;
         lv_obj_t* verdict = card(g_pages[5], hmi::quality_text(Q::Title, lang));
@@ -1003,6 +1034,7 @@ void refused(hmi::Why why, const hmi::Settings& s) { lv_label_set_text(g_note, h
 
 void show_quality(const hmi::QualityView& q, const hmi::LightView& light, bool running, const hmi::Settings& s) {
     using hmi::Q;
+    if (g_q_badge == nullptr || g_pages_n < kPages) return;  // this machine has no visual check
     const char* word = hmi::quality_text(Q::NotChecked, s.language);
     lv_color_t colour = kSlate;
     if (running) {
@@ -1056,6 +1088,14 @@ void show_fleet(const hmi::FleetView& fleet, const hmi::Settings& s, bool stale)
         else std::snprintf(row, sizeof row, "%s   %s   (%d)%s", m.name.c_str(), m.state.c_str(), m.ready, old.c_str());
         lv_obj_t* b = lv_list_add_button(g_fleet_list, nullptr, row);
         if (stale) lv_obj_set_style_text_color(b, kOld, 0);  // an old value is never drawn like a current one
+    }
+    // the machines of the plugins, with what their detail says; one that is latched or in alarm is red (the words are the server's own)
+    for (const auto& w : fleet.work) {
+        char row[240];
+        std::snprintf(row, sizeof row, "%s[%s] %s   %s   %s%s", w.attention ? LV_SYMBOL_WARNING " " : "", w.plugin.c_str(), w.name.c_str(), w.state.c_str(), w.detail.c_str(), old.c_str());
+        lv_obj_t* b = lv_list_add_button(g_fleet_list, nullptr, row);
+        if (w.attention) lv_obj_set_style_text_color(b, kBad, 0);
+        else if (stale) lv_obj_set_style_text_color(b, kOld, 0);
     }
 }
 
@@ -1171,7 +1211,7 @@ void show_hud(const std::string& text) {
 void show_flow(const FlowState& flow, const hmi::Settings& s) {
     using hmi::T;
     if (g_flow_label == nullptr || g_resume_button == nullptr) return;
-    const char* what = hmi::text(flow.route ? T::Cuts : T::Holes, s.language);
+    const char* what = flow.gcode ? "" : hmi::text(flow.route ? T::Cuts : T::Holes, s.language);
     std::string text;
     char line[160];
     if (flow.stopped) {
