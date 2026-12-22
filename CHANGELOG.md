@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **The moves of the panel that moves the machine by hand can go to the server (setting `jog_send`, off by default; written and tested on a computer, the firmware of this change is NOT compiled and nothing was seen on a module):** a step, a home or a go to a kept place goes through the gate as before and, with the switch on, `core/jog_send.hpp` turns it into jogs of the machine (`POST /work/machines/{id}/jog`, one axis, a signed distance and a feed): up first, then across, then down, in stretches of at most `jog_max_mm`. A move that cannot be sent safely (no machine, a name that could change the path, a number that is not one, a feed above 30000, more than 40 requests) is refused as a whole and nothing is sent. The task of the link sends each request once and never sends one again after a failure; the position of the panel changes only when the server answers 200 to all of them, stays where it was when none went, and is forgotten when only a part went. A held arrow is never sent. The tests cover the requests, the order of the axes, the stretches, every refusal, the outcome and the switch.
+
 ### Changed
 
 - **The ids of jobs and machines are cleaned before they go into the path of a request (written and tested on a computer; the firmware of this change is NOT compiled and nothing was seen on a module):** the id of a job that the server answers and the machine of `hmi.cfg` were pasted into the path as they came; they now keep only letters, digits, `_`, `-` and `.` (64 at most, and an id of only dots is empty), so a hostile server or a bad setting cannot make the screen ask for another route with its login (`path_id`, tested with hostile ids; the stop requests included).
