@@ -25,6 +25,7 @@ add_executable(test_rack test_rack.cpp)
 add_executable(test_session test_session.cpp)
 add_executable(test_settings test_settings.cpp)
 add_executable(test_touch test_touch.cpp)
+add_executable(test_screen_net test_screen_net.cpp)
 
 add_executable(test_sim test_sim.cpp)
 
@@ -43,6 +44,7 @@ add_test(NAME machine COMMAND test_machine)
 add_test(NAME rack COMMAND test_rack)
 add_test(NAME session COMMAND test_session)
 add_test(NAME settings COMMAND test_settings)
+add_test(NAME screen_net COMMAND test_screen_net)
 add_test(NAME sim COMMAND test_sim)
 
 # The pinned key of HTTPS is checked against real certificate chains by mbedTLS (libmbedtls-dev). A computer without it leaves this test out; the CI must have it.
