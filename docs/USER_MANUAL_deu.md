@@ -2,6 +2,8 @@
 
 [English](USER_MANUAL.md) · [Español](USER_MANUAL_spa.md) · **Deutsch** · [Français](USER_MANUAL_fra.md) · [Italiano](USER_MANUAL_ita.md) · [日本語](USER_MANUAL_jpn.md) · [中文](USER_MANUAL_zho.md) · [Português](USER_MANUAL_por.md)
 
+**[Anleitung zum Verdrahten und Flashen](WIRING_AND_FLASHING_deu.md)**
+
 Ein 10,1-Zoll-Touchscreen (Guition JC8012P4A1C, ESP32-P4), der statt eines PCs neben einer Bungard-CCD-Maschine steht. Er ist ein Client von EH3D-SERVER: zeigt Maschinen und Aufträge, sendet eine Bohr- oder Fräsdatei von microSD als Auftrag und verfolgt ihn.
 
 Stand: Regeln am Rechner gegen einen simulierten Server getestet; Abbilder bauen. **Nie auf ein Modul geschrieben oder ausgeführt, nie mit echtem Server oder Maschine verbunden.**
@@ -22,7 +24,7 @@ Pins aus dem Demo des Modulherstellers (neue Panel-Variante). Mit der Maschine w
 | Amplifier (HMI_AMP_GPIO) | -1 |
 | Stop (HMI_HW_STOP_GPIO) | -1 |
 
-- Stoppeingang: aktiv Low mit Pull-up, als Schließer gelesen. **Ein durchtrennter Draht wirkt wie ein nicht gedrückter Taster.** Der Taster, der den Antrieb trennt, muss ein eigener, vom Bildschirm unabhängiger Kreis sein.
+- Stoppeingang: ab Werk ein **Öffner** gegen Masse (Pull-up): Drücken oder Drahtbruch ist ein Stopp. Bei einem Schließer `hw_stop_normally_open = on` setzen; ein Drahtbruch wird dann nicht erkannt. Die bisher veröffentlichten Releases lesen ihn noch als Schließer. Der Taster, der den Antrieb abschaltet, muss ein eigener, vom Bildschirm unabhängiger Kreis sein.
 - Ein Modul mit GSL3680-Touch braucht eine von Ihnen bereitgestellte Tabelle: mit `python tools/gsl3680_table.py` in `gsl3680.fw` wandeln und auf die Karte oder in die config-Partition legen. Sie wird nicht mitgeliefert.
 
 ## Erste Einrichtung
@@ -47,7 +49,7 @@ Pins aus dem Demo des Modulherstellers (neue Panel-Variante). Mit der Maschine w
 
 Die obere Leiste zeigt die Verbindung und markiert alte Daten. Bewegung oder Spindelbefehl öffnen eine Bestätigung mit Countdown. Eine unbrauchbare Zeile aus `hmi.cfg` wird unter der Leiste gezeigt.
 
-## Der Bildschirm bietet keine API. Er ruft EH3D-SERVER (Port 18200) für Flotte, Aufträge und Stopps auf; unter anderem:
+## Schnittstellen
 
 Der Bildschirm bietet keine API. Er ruft EH3D-SERVER (Port 18200) für Flotte, Aufträge und Stopps auf; unter anderem:
 
@@ -79,6 +81,7 @@ Je Zeile `Schlüssel = Wert` in `hmi.cfg`; ein falscher Wert wird gemeldet und d
 | `spindle_max_rpm / spindle_rpm / spindle_over` | `24000 / 12000 / clip` | Höchstdrehzahl (0: nie), gewünschte, `clip` oder `refuse`. |
 | `drill_format` | `ask` | Format für Bohrdateien ohne Angabe. |
 | `hw_stop_required` | `on` | Verdrahteten Stoppeingang verlangen. |
+| `hw_stop_normally_open` | `off` | Stopptaster als Schließer statt als Öffner. |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | Verbindungsleerlauf und Datenalter. |
 | `stop_retries / stop_retry_ms` | `10 / 1000` | Wiederholungen eines nicht angekommenen Stopps. |
 | `settings_write / settings_write_keys` | `off / —` | Servereinstellungen ändern erlauben (Administrator). |
@@ -134,7 +137,7 @@ Eine Ablehnung des Servers erscheint in Ihrer Sprache, wenn der Code bekannt ist
 - Kein Neigungssensor; Betrachter leer.
 - Kein Netzwerkstart (siehe Erste Einrichtung).
 
-## Anzeige, Touch, Ton, Karte, Stoppeingang, Netz, Serververbindung, Update und Rückfall: nichts lief auf einem Modul.
+## Nicht an Hardware erprobt
 
 Anzeige, Touch, Ton, Karte, Stoppeingang, Netz, Serververbindung, Update und Rückfall: nichts lief auf einem Modul.
 
