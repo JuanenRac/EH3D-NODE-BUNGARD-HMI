@@ -35,7 +35,7 @@ Pin presi dalla demo del produttore del modulo (nuova variante di pannello). All
 4. Impostare `server_host` e `token`, oppure `server_user` e `server_password`; per HTTPS `server_tls = on` e `server_pin`.
 5. Una microSD porta i file dei lavori (e voci facoltative).
 
-**Lacuna trovata nel codice: il firmware non attiva alcuna interfaccia di rete (né Wi-Fi tramite l'ESP32-C6 né Ethernet) e non ha un'impostazione per il nome di rete. Così com'è scritto, non ci si può aspettare che lo schermo raggiunga un server su hardware reale finché non viene aggiunta.**
+**Rete.** Il modulo non ha una porta Ethernet (lo schema del produttore non ne mostra), quindi l'unico collegamento è il Wi-Fi del suo ESP32-C6. L'immagine della scheda `p4` **non ha rete**. L'immagine della scheda `p4-wifi` si collega alla rete Wi-Fi indicata sullo schermo (Impostazioni, `Wi-Fi: Imposta`) o sulla console seriale (`wifi set "nome" "password"`, `wifi status`, `wifi forget`). Questa immagine compila ma non ha mai girato su un modulo. La password è conservata non cifrata nella flash dello schermo, mai in `hmi.cfg`.
 
 ## Schermate
 
@@ -122,7 +122,7 @@ Un rifiuto del server appare nella vostra lingua se il codice è noto; un proble
 | Sintomo | Cosa controllare o fare |
 |---|---|
 | Schermo acceso senza touch. | Modulo GSL3680 senza `gsl3680.fw`; vedere il registro. La tabella di un altro pannello dà posizioni errate. |
-| Nessuna connessione. | Vedere la lacuna di rete sopra; poi `server_host`, porta, regola dell'indirizzo locale, pin. |
+| Nessuna connessione. | Controllare che l'immagine sia quella di `p4-wifi` e cosa dice la riga Wi-Fi delle Impostazioni (vedere Prima configurazione); poi `server_host`, porta, regola dell'indirizzo locale, pin. |
 | Ogni movimento rifiutato. | Leggere il motivo: di solito manca il pin di arresto o l'armamento. |
 | Un'impostazione sembra ignorata. | Leggere la riga sotto la barra; niente commento `#` dopo un valore. |
 | Impostazioni del server in sola lettura. | Serve un amministratore con `admin:policy` e `settings_write` qui e sul server. |
@@ -135,7 +135,7 @@ Un rifiuto del server appare nella vostra lingua se il codice è noto; un proble
 - Riconoscimento vocale e percorso altoparlante non sono nel firmware.
 - Non sono scritti il collegamento diretto al nodo macchina né i comandi mandrino.
 - Nessun sensore di inclinazione; visore vuoto.
-- Nessuna attivazione della rete (vedere Prima configurazione).
+- Il Wi-Fi dell'immagine `p4-wifi` non è mai stato provato su un modulo; l'immagine `p4` non ha rete e non c'è Ethernet.
 
 ## Non provato su hardware
 

@@ -35,7 +35,7 @@ Pinos retirados da demonstração do fabricante do módulo (nova variante de pai
 4. Defina `server_host` e `token`, ou `server_user` e `server_password`; para HTTPS `server_tls = on` e `server_pin`.
 5. Um cartão microSD leva os ficheiros de trabalho (e vozes opcionais).
 
-**Falha encontrada no código: o firmware não ativa nenhuma interface de rede (nem Wi-Fi pelo ESP32-C6 nem Ethernet) e não tem definição para o nome de uma rede. Tal como está escrito, não se pode esperar que o ecrã alcance um servidor em hardware real até isso ser acrescentado.**
+**Rede.** O módulo não tem porta Ethernet (o esquema do fabricante não mostra nenhuma), por isso a única ligação é o Wi-Fi do seu ESP32-C6. A imagem da placa `p4` **não tem rede**. A imagem da placa `p4-wifi` liga-se à rede Wi-Fi indicada no ecrã (Definições, `Wi-Fi: Configurar`) ou na consola série (`wifi set "nome" "palavra-passe"`, `wifi status`, `wifi forget`). Essa imagem compila, mas nunca correu num módulo. A palavra-passe fica guardada sem cifra na flash do ecrã, nunca em `hmi.cfg`.
 
 ## Ecrãs
 
@@ -122,7 +122,7 @@ Uma recusa do servidor aparece no seu idioma quando o código é conhecido; um p
 | Sintoma | O que verificar ou fazer |
 |---|---|
 | Ecrã aceso sem toque. | Módulo GSL3680 sem `gsl3680.fw`; ver o registo. A tabela de outro painel dá posições erradas. |
-| Sem ligação. | Ver a falha de rede acima; depois `server_host`, porta, regra do endereço local, pin. |
+| Sem ligação. | Confirme que a imagem é a de `p4-wifi` e o que diz a linha Wi-Fi das Definições (ver Primeira configuração); depois `server_host`, porta, regra do endereço local, pin. |
 | Todos os movimentos recusados. | Ler o motivo: normalmente falta o pino de paragem ou armar. |
 | Uma definição parece ignorada. | Ler a linha por baixo da barra; sem comentário `#` depois de um valor. |
 | Definições do servidor só de leitura. | É preciso um administrador com `admin:policy` e `settings_write` aqui e no servidor. |
@@ -135,7 +135,7 @@ Uma recusa do servidor aparece no seu idioma quando o código é conhecido; um p
 - Reconhecimento de voz e caminho do altifalante não estão no firmware.
 - A ligação direta ao nó da máquina e as ordens de árvore não estão escritas.
 - Sem sensor de inclinação; visualizador vazio.
-- Não há arranque da rede (ver Primeira configuração).
+- O Wi-Fi da imagem `p4-wifi` nunca foi experimentado num módulo; a imagem `p4` não tem rede e não há Ethernet.
 
 ## Não experimentado em hardware
 
