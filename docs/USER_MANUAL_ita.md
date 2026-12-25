@@ -32,7 +32,7 @@ Pin presi dalla demo del produttore del modulo (nuova variante di pannello). All
 1. Prendere l'immagine della release o compilare con `idf.py set-target esp32p4` e `idf.py build`.
 2. In menuconfig impostare `HMI_HW_STOP_GPIO`. Con `hw_stop_required = on` (predefinito) e senza pin, lo schermo rifiuta di comandare la macchina.
 3. Copiare `hmi.cfg.example` in `hmi.cfg` e scriverlo nella partizione `config`. I commenti su righe proprie. Il repository non ha uno strumento che scriva quella partizione.
-4. Impostare `server_host` e `token`, oppure `server_user` e `server_password`; per HTTPS `server_tls = on` e `server_pin`.
+4. Impostare `server_host` e `token`, oppure `server_user` e `server_password`; per HTTPS `server_tls = on` e `server_pin`. Un nome `.local` richiede HTTPS: vedere [il certificato](WIRING_AND_FLASHING_ita.md).
 5. Una microSD porta i file dei lavori (e voci facoltative).
 
 **Rete.** Il modulo non ha una porta Ethernet (lo schema del produttore non ne mostra), quindi l'unico collegamento è il Wi-Fi del suo ESP32-C6. L'immagine della scheda `p4` si collega alla rete Wi-Fi indicata sullo schermo (Impostazioni, `Wi-Fi: Imposta`) o sulla console seriale (`wifi set "nome" "password"`, `wifi status`, `wifi forget`). Questa immagine compila ma non ha mai girato su un modulo. La password è conservata non cifrata nella flash dello schermo, mai in `hmi.cfg`.
@@ -69,8 +69,9 @@ Una riga `chiave = valore` in `hmi.cfg`; un valore errato è segnalato e resta i
 | `language / theme` | `en / forge` | Lingua e tema. |
 | `orientation` | `auto` | `auto`, `landscape`, `portrait` (`auto` è orizzontale finché non c'è un sensore di inclinazione). |
 | `brightness_percent / idle_dim_s` | `80 / 120` | Luminosità e attenuazione. |
-| `server_host / server_port` | `— / 18200` | Il server; vuoto: non si comanda nulla. Senza TLS solo indirizzo locale. |
+| `server_host / server_port` | `— / 18200` | Il server; vuoto: non si controlla nulla. Senza TLS solo un indirizzo privato; un nome `.local` richiede TLS. |
 | `server_tls / server_pin` | `off / —` | HTTPS con chiave pubblica fissata. |
+| `server_plain_local` | `off` | On: HTTP in chiaro verso un nome `.local` (il token viaggia in chiaro). |
 | `server_machine` | — | Macchina del server. |
 | `token` | — | Token, sola scrittura. |
 | `server_user / server_password` | — | Accesso come applicazione `hmi`. |

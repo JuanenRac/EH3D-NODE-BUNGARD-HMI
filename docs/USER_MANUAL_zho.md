@@ -32,7 +32,7 @@
 1. 使用发布版镜像，或执行 `idf.py set-target esp32p4` 和 `idf.py build` 编译。
 2. 在 menuconfig 中设置 `HMI_HW_STOP_GPIO`。`hw_stop_required = on`（默认）且无引脚时，屏幕拒绝控制机器。
 3. 把 `hmi.cfg.example` 复制为 `hmi.cfg` 并写入 `config` 分区。注释单独成行。仓库中没有写该分区的工具。
-4. 设置 `server_host` 以及 `token`，或 `server_user` 与 `server_password`；HTTPS 需 `server_tls = on` 和 `server_pin`。
+4. 设置 `server_host` 以及 `token`，或 `server_user` 与 `server_password`；HTTPS 需 `server_tls = on` 和 `server_pin`。 以 `.local` 结尾的名称需要 HTTPS：参见[证书](WIRING_AND_FLASHING_zho.md)。
 5. microSD 卡存放任务文件（和可选语音）。
 
 **网络。** 该模组没有以太网口（厂家原理图中没有），唯一的连接方式是其 ESP32-C6 的 Wi-Fi。板型 `p4` 的镜像会连接到在屏幕上（设置中的 `Wi-Fi: 设置`）或串口控制台上（`wifi set "名称" "密码"`、`wifi status`、`wifi forget`）指定的 Wi-Fi 网络。该镜像可以编译，但从未在模组上运行过。密码未加密地保存在屏幕的闪存中，绝不写入 `hmi.cfg`。
@@ -69,8 +69,9 @@ GET  /api/v1/settings/values
 | `language / theme` | `en / forge` | 语言和主题。 |
 | `orientation` | `auto` | `auto`、`landscape`、`portrait`（在支持倾角传感器前 `auto` 即横屏）。 |
 | `brightness_percent / idle_dim_s` | `80 / 120` | 亮度和调暗。 |
-| `server_host / server_port` | `— / 18200` | 服务器；留空则不控制。无 TLS 时只能用局域网地址。 |
+| `server_host / server_port` | `— / 18200` | 服务器；留空：不控制任何设备。没有 TLS 时只能用私有地址；`.local` 名称需要 TLS。 |
 | `server_tls / server_pin` | `off / —` | 固定公钥的 HTTPS。 |
+| `server_plain_local` | `off` | On：对 `.local` 名称使用明文 HTTP（令牌明文传输）。 |
 | `server_machine` | — | 服务器上的机器。 |
 | `token` | — | 令牌，只写。 |
 | `server_user / server_password` | — | 以应用 `hmi` 登录。 |

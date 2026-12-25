@@ -32,7 +32,7 @@ PC の代わりに Bungard CCD 機のそばに置く 10.1 インチタッチ画�
 1. リリースのイメージを使うか、`idf.py set-target esp32p4` と `idf.py build` でビルドします。
 2. menuconfig で `HMI_HW_STOP_GPIO` を設定します。`hw_stop_required = on`（初期値）でピンがないと、画面は機械の制御を拒否します。
 3. `hmi.cfg.example` を `hmi.cfg` にコピーし、`config` パーティションに書き込みます。コメントは独立した行にします。このパーティションを書くツールはリポジトリにありません。
-4. `server_host` と `token`、または `server_user` と `server_password` を設定します。HTTPS の場合は `server_tls = on` と `server_pin`。
+4. `server_host` と `token`、または `server_user` と `server_password` を設定します。HTTPS の場合は `server_tls = on` と `server_pin`。 `.local` で終わる名前には HTTPS が必要です：[証明書](WIRING_AND_FLASHING_jpn.md)を参照してください。
 5. microSD にジョブファイル（と任意の音声）を入れます。
 
 **ネットワーク。** このモジュールには Ethernet ポートがありません（メーカーの回路図にありません）。接続手段は ESP32-C6 の Wi-Fi だけです。ボード `p4` のイメージは、画面（設定の `Wi-Fi: 設定`）またはシリアルコンソール（`wifi set "名前" "パスワード"`、`wifi status`、`wifi forget`）で指定した Wi-Fi に接続します。このイメージはビルドできますが、実モジュールで動かしたことはありません。パスワードは画面のフラッシュに暗号化せずに保存され、`hmi.cfg` には書きません。
@@ -69,8 +69,9 @@ GET  /api/v1/settings/values
 | `language / theme` | `en / forge` | 言語とテーマ。 |
 | `orientation` | `auto` | `auto`、`landscape`、`portrait`（傾きセンサー対応までは `auto` は横向き）。 |
 | `brightness_percent / idle_dim_s` | `80 / 120` | 明るさと減光。 |
-| `server_host / server_port` | `— / 18200` | サーバー。空なら何も制御しません。TLS なしはローカルアドレスのみ。 |
+| `server_host / server_port` | `— / 18200` | サーバー。空欄：何も制御しません。TLS なしはプライベートアドレスのみ。`.local` の名前には TLS が必要です。 |
 | `server_tls / server_pin` | `off / —` | 公開鍵を固定した HTTPS。 |
+| `server_plain_local` | `off` | On：`.local` の名前への平文 HTTP（トークンは暗号化されずに流れます）。 |
 | `server_machine` | — | サーバー上の機械。 |
 | `token` | — | トークン（書き込み専用）。 |
 | `server_user / server_password` | — | アプリ `hmi` としてログイン。 |
