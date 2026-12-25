@@ -89,6 +89,33 @@ py -m esptool --chip esp32p4 -p COM5 write_flash 0xC20000 config.bin
 
 Dans `hmi.cfg`, les commentaires vont sur leurs propres lignes. `config.bin` contient votre jeton ou mot de passe : ne le partagez pas. Un module à contrôleur tactile GSL3680 a aussi besoin de `gsl3680.fw` (créé avec `python tools/gsl3680_table.py` à partir d'une table du fabricant non distribuée) sur la carte ou dans le dossier `cfg`.
 
+### HTTPS : le certificat
+
+**À partir de la prochaine version, un `server_host` en `.local` exige HTTPS.** Un écran réglé avec un tel nom sans TLS ne parle plus au serveur après la mise à jour, bouton d'arrêt compris, tant qu'il n'a pas le pin (ou qu'une adresse privée n'est pas écrite, ou `server_plain_local = on`). Gardez l'arrêt matériel à portée de main. Ces étapes n'ont pas été essayées sur un module réel.
+
+1. Sur l'ordinateur du serveur, dans le dossier d'EH3D-SERVER, créez le certificat et placez le proxy HTTPS devant (détails dans `docs/DEPLOY.md` d'EH3D-SERVER ; mettez votre nom et votre adresse). Modifiez `/etc/caddy/Caddyfile` avec le même nom et la même adresse avant de recharger. Le script affiche le **pin de la clé** (44 caractères) :
+
+```bash
+sudo apt install caddy
+sudo sh deploy/eh3d-cert.sh cm5.local 192.0.2.10
+sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+2. Écrivez `tls_cert_file = /etc/eh3d-server/eh3d.crt` dans `server.cfg` et redémarrez le serveur. La page de sécurité de Studio (Clés) affiche aussi le pin.
+3. Écrivez dans le `hmi.cfg` de l'écran :
+
+```text
+server_host = cm5.local
+server_port = 443
+server_tls = on
+server_pin = <pin>
+```
+
+4. Écrivez `hmi.cfg` dans la partition des réglages avec les commandes ci-dessus (l'image remplace toute la partition : mettez `gsl3680.fw` dans le même dossier si le module en a besoin) et redémarrez l'écran.
+
+Une ligne inutilisable est affichée sous la barre du haut. Le renouvellement du certificat garde la clé, le pin ne change donc pas.
+
 ## 6. Premier démarrage
 
 1. Mettez le module sous tension. L'écran doit s'allumer ; sans `hmi.cfg` il utilise les valeurs sûres par défaut.

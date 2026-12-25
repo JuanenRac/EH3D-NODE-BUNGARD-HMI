@@ -32,7 +32,7 @@ Pins taken from the maker's demo of the module (new panel variant). The screen w
 1. Take the release image or build with `idf.py set-target esp32p4` and `idf.py build`.
 2. In menuconfig set `HMI_HW_STOP_GPIO`. With `hw_stop_required = on` (default) and no pin, the screen refuses to control the machine.
 3. Copy `hmi.cfg.example` to `hmi.cfg` and write it to the `config` partition. Put comments on their own lines. The repository has no tool that writes this partition.
-4. Set `server_host`, and `token` or `server_user` and `server_password`; for HTTPS set `server_tls = on` and `server_pin`.
+4. Set `server_host`, and `token` or `server_user` and `server_password`; for HTTPS set `server_tls = on` and `server_pin`. A name ending in `.local` needs HTTPS: see [the certificate](WIRING_AND_FLASHING.md).
 5. A microSD card carries job files (and optional voices).
 
 **Network.** The module has no Ethernet port (the maker's schematic shows none), so the only link is Wi-Fi through its ESP32-C6. The image of the board `p4` joins the Wi-Fi network you give on the screen (Settings, `Wi-Fi: Set up`) or on the serial console (`wifi set "name" "password"`, `wifi status`, `wifi forget`). That image compiles but has never run on a module. The password is kept unencrypted in the flash of the screen, never in `hmi.cfg`.
@@ -69,8 +69,9 @@ One `key = value` per line in `hmi.cfg`; a wrong value is reported and the safe 
 | `language / theme` | `en / forge` | Language and theme. |
 | `orientation` | `auto` | `auto`, `landscape`, `portrait` (`auto` is landscape until a tilt sensor exists). |
 | `brightness_percent / idle_dim_s` | `80 / 120` | Brightness and dimming. |
-| `server_host / server_port` | `— / 18200` | The server; empty: nothing is controlled. Without TLS only a local address. |
+| `server_host / server_port` | `— / 18200` | The server; empty: nothing is controlled. Without TLS only a private address; a `.local` name needs TLS. |
 | `server_tls / server_pin` | `off / —` | HTTPS with a pinned public key. |
+| `server_plain_local` | `off` | On: plain HTTP to a `.local` name (the token travels in the clear). |
 | `server_machine` | — | Machine of the server. |
 | `token` | — | Token, write-only. |
 | `server_user / server_password` | — | Login as application `hmi`. |
