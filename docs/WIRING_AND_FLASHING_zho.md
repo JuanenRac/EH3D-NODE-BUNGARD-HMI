@@ -56,13 +56,13 @@ py -m esptool --chip esp32p4 -p COM5 flash_id
 
 ## 5. 烧录固件
 
-从[最新版本](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest)下载 `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin` 和 `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256` 到同一文件夹（撰写时为 0.2.2，请使用最新的文件名）。
+从[最新版本](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest)下载 `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin` 和 `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256` 到同一文件夹（撰写时为 0.2.5，请使用最新的文件名）。
 
 在 PowerShell 中校验下载。两个值必须一致，否则不要使用该文件。
 
 ```powershell
-(Get-FileHash .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
-Get-Content .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256
+(Get-FileHash .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
+Get-Content .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256
 ```
 
 安装 esptool，用 USB 数据线连接电路板，在设备管理器中找到端口（`COM5` 仅为示例）。如果端口未出现，按住 BOOT，按一下 RESET，再松开 BOOT。写入前 `flash_id` 必须有响应。
@@ -70,7 +70,7 @@ Get-Content .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256
 ```powershell
 py -m pip install esptool
 py -m esptool --chip esp32p4 -p COM5 flash_id
-py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.2-p4-complete.bin
+py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.5-p4-complete.bin
 ```
 
 完整镜像写入地址 `0x0`；会清除屏幕已保存的内容（不含 `0xC20000` 处的设置分区）。`-app.bin` 用于网络升级，而本屏幕目前还不支持。
@@ -93,16 +93,17 @@ py -m esptool --chip esp32p4 -p COM5 write_flash 0xC20000 config.bin
 
 **从下一个版本起，以 `.local` 结尾的 `server_host` 需要 HTTPS。** 用此类名称且未开启 TLS 的屏幕，更新后将不再与服务器通信（停止按钮也一样），直到填入 pin（或改写为私有地址，或设置 `server_plain_local = on`）。请把硬件急停放在手边。这些步骤未在真实模块上试过。
 
-1. 在服务器电脑上的 EH3D-SERVER 目录中生成证书，并在前面放置 HTTPS 代理（详见 EH3D-SERVER 的 `docs/DEPLOY.md`；填写自己的名称和地址）。重新加载前，用相同的名称和地址修改 `/etc/caddy/Caddyfile`。脚本会打印**密钥的 pin**（44 个字符）：
+1. 在服务器电脑上的 EH3D-SERVER 目录（仓库副本，或解压后的发行版 Linux 软件包；两者都带有 `deploy/`）中生成证书，并在前面放置 HTTPS 代理（详见 EH3D-SERVER 的 `docs/DEPLOY.md`；填写自己的名称和地址）。重新加载前，编辑 `/etc/caddy/Caddyfile`，把所有出现 `cm5.local` 和 `192.0.2.10` 的地方改成相同的名称和地址，**包括 `default_sni`**：屏幕连接时不发送服务器名称，由这一行决定它收到哪张证书。脚本会打印**密钥的 pin**（44 个字符）：
 
 ```bash
 sudo apt install caddy
 sudo sh deploy/eh3d-cert.sh cm5.local 192.0.2.10
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-2. 在 `server.cfg` 中写入 `tls_cert_file = /etc/eh3d-server/eh3d.crt` 并重启服务器。Studio 的安全页面（密钥）也会显示 pin。
+2. 在 `server.cfg` 中写入 `tls_cert_file = /etc/eh3d-server/eh3d.crt` （即脚本在其 `server.cfg:` 一行打印的路径）并重启服务器。Studio 的安全页面（密钥）也会显示 pin。
 3. 在屏幕的 `hmi.cfg` 中写入：
 
 ```text
@@ -112,7 +113,7 @@ server_tls = on
 server_pin = <pin>
 ```
 
-4. 用上面的命令把 `hmi.cfg` 写入设置分区（镜像会替换整个分区：如果模块需要，把 `gsl3680.fw` 放在同一目录），然后重启屏幕。
+4. 用上面的命令把 `hmi.cfg` 写入设置分区（镜像会替换整个分区：如果模块需要，把 `gsl3680.fw` 放在同一目录），然后重启屏幕。如果 `cfg\hmi.cfg` 中已有你的设置，请省略 `mkdir` 和 `Copy-Item` 两行：它们会用示例文件覆盖它。
 
 无法使用的行会显示在顶部栏下方。证书续期保留密钥，因此 pin 不变。
 

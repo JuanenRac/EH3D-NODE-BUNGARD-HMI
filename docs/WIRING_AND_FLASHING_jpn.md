@@ -56,13 +56,13 @@ py -m esptool --chip esp32p4 -p COM5 flash_id
 
 ## 5. ファームウェアの書き込み
 
-[最新リリース](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest)から `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin` と `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256` を同じフォルダーにダウンロードします（執筆時点は 0.2.2。最新のファイル名を使ってください）。
+[最新リリース](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest)から `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin` と `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256` を同じフォルダーにダウンロードします（執筆時点は 0.2.5。最新のファイル名を使ってください）。
 
 PowerShell でダウンロードを確認します。2 つの値が一致しない場合、そのファイルは使わないでください。
 
 ```powershell
-(Get-FileHash .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
-Get-Content .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256
+(Get-FileHash .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
+Get-Content .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256
 ```
 
 esptool を入れ、データ通信対応の USB ケーブルで接続し、デバイスマネージャーでポートを調べます（`COM5` は例です）。ポートが現れない場合は BOOT を押したまま RESET を押し、BOOT を離します。書き込む前に `flash_id` が応答することを確認します。
@@ -70,7 +70,7 @@ esptool を入れ、データ通信対応の USB ケーブルで接続し、デ�
 ```powershell
 py -m pip install esptool
 py -m esptool --chip esp32p4 -p COM5 flash_id
-py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.2-p4-complete.bin
+py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.5-p4-complete.bin
 ```
 
 完全イメージはアドレス `0x0` に書き込みます。画面が保存していた内容は消えます（`0xC20000` の設定パーティションは残ります）。`-app.bin` はネットワーク経由の更新用ですが、この画面にはまだその機能がありません。
@@ -93,16 +93,17 @@ py -m esptool --chip esp32p4 -p COM5 write_flash 0xC20000 config.bin
 
 **次のバージョンから、`.local` で終わる `server_host` には HTTPS が必要です。** その名前を TLS なしで設定した画面は、更新後、停止ボタンを含めてサーバーと通信しなくなります。pin を設定する（またはプライベートアドレスを書くか、`server_plain_local = on` にする）まで続きます。ハードウェア停止を手元に置いてください。この手順は実際のモジュールでは試していません。
 
-1. サーバーのコンピューターの EH3D-SERVER フォルダーで証明書を作り、前に HTTPS プロキシを置きます（詳細は EH3D-SERVER の `docs/DEPLOY.md`。自分の名前とアドレスを指定してください）。再読み込みの前に `/etc/caddy/Caddyfile` を同じ名前とアドレスに直します。スクリプトは**鍵の pin**（44 文字）を表示します：
+1. サーバーのコンピューターの EH3D-SERVER フォルダー（リポジトリのコピー、またはリリースの Linux パッケージを展開したもの。どちらにも `deploy/` があります）で証明書を作り、前に HTTPS プロキシを置きます（詳細は EH3D-SERVER の `docs/DEPLOY.md`。自分の名前とアドレスを指定してください）。再読み込みの前に `/etc/caddy/Caddyfile` を編集し、`cm5.local` と `192.0.2.10` があるすべての場所を同じ名前とアドレスに直します。**`default_sni` も含みます**。画面は接続時にサーバー名を送らないため、この行でどの証明書が渡されるかが決まります。スクリプトは**鍵の pin**（44 文字）を表示します：
 
 ```bash
 sudo apt install caddy
 sudo sh deploy/eh3d-cert.sh cm5.local 192.0.2.10
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-2. `server.cfg` に `tls_cert_file = /etc/eh3d-server/eh3d.crt` と書き、サーバーを再起動します。Studio のセキュリティページ（鍵）にも pin が表示されます。
+2. `server.cfg` に `tls_cert_file = /etc/eh3d-server/eh3d.crt` と書き（スクリプトが `server.cfg:` の行に表示するパスです）、サーバーを再起動します。Studio のセキュリティページ（鍵）にも pin が表示されます。
 3. 画面の `hmi.cfg` に次を書きます：
 
 ```text
@@ -112,7 +113,7 @@ server_tls = on
 server_pin = <pin>
 ```
 
-4. 上のコマンドで `hmi.cfg` を設定パーティションに書き込み（イメージはパーティション全体を置き換えます。モジュールに必要なら `gsl3680.fw` も同じフォルダーに入れてください）、画面を再起動します。
+4. 上のコマンドで `hmi.cfg` を設定パーティションに書き込み（イメージはパーティション全体を置き換えます。モジュールに必要なら `gsl3680.fw` も同じフォルダーに入れてください）、画面を再起動します。`cfg\hmi.cfg` に自分の設定がすでにある場合は、`mkdir` と `Copy-Item` の行を省いてください。サンプルで上書きされてしまいます。
 
 使えない行は上部バーの下に表示されます。証明書を更新しても鍵は同じなので、pin は変わりません。
 

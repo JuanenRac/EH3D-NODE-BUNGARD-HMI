@@ -54,13 +54,13 @@ The published images are built with `HMI_HW_STOP_GPIO = -1`: **no stop is wired*
 
 ## 5. Flashing
 
-Download `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin` and `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256` into one folder from the [latest release](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest) (0.2.2 when this was written; use the newest names).
+Download `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin` and `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256` into one folder from the [latest release](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest) (0.2.5 when this was written; use the newest names).
 
 Check the download in PowerShell. The two values must be equal; if not, do not use the file.
 
 ```powershell
-(Get-FileHash .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
-Get-Content .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256
+(Get-FileHash .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
+Get-Content .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256
 ```
 
 Install esptool, connect the board with a USB data cable and find its port in Device Manager (`COM5` below is an example). If the port does not appear, hold BOOT, press RESET and release BOOT. `flash_id` must answer before you write anything.
@@ -68,7 +68,7 @@ Install esptool, connect the board with a USB data cable and find its port in De
 ```powershell
 py -m pip install esptool
 py -m esptool --chip esp32p4 -p COM5 flash_id
-py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.2-p4-complete.bin
+py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.5-p4-complete.bin
 ```
 
 The complete image is written at address `0x0`; it erases what the screen had stored (not the settings partition at `0xC20000`). The `-app.bin` file is meant for updates over a network, which this screen does not do yet.
@@ -91,16 +91,17 @@ Comments in `hmi.cfg` go on their own lines. `config.bin` holds your token or pa
 
 **From the next version a `server_host` ending in `.local` needs HTTPS.** A screen set up with such a name and no TLS stops talking to the server after the update, its stop button included, until it has the pin (or a private address is written, or `server_plain_local = on`). Keep the hardware stop within reach. These steps have not been tried on a real module.
 
-1. On the computer of the server, in the folder of EH3D-SERVER, make the certificate and put the HTTPS proxy in front (details in `docs/DEPLOY.md` of EH3D-SERVER; write your own name and address). Edit `/etc/caddy/Caddyfile` with the same name and address before reloading. The script prints the **pin of the key** (44 characters):
+1. On the computer of the server, in the folder of EH3D-SERVER (a copy of the repository or the unpacked Linux package of a release; both have `deploy/`), make the certificate and put the HTTPS proxy in front (details in `docs/DEPLOY.md` of EH3D-SERVER; write your own name and address). Before reloading, edit `/etc/caddy/Caddyfile` and put the same name and address everywhere `cm5.local` and `192.0.2.10` appear, **`default_sni` included**: the screen sends no server name when it connects, and that line says which certificate it gets. The script prints the **pin of the key** (44 characters):
 
 ```bash
 sudo apt install caddy
 sudo sh deploy/eh3d-cert.sh cm5.local 192.0.2.10
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-2. Write `tls_cert_file = /etc/eh3d-server/eh3d.crt` in `server.cfg` and restart the server. The security page of Studio (Keys) shows the pin too.
+2. Write `tls_cert_file = /etc/eh3d-server/eh3d.crt` in `server.cfg` (the path the script prints on its `server.cfg:` line) and restart the server. The security page of Studio (Keys) shows the pin too.
 3. Write in `hmi.cfg` of the screen:
 
 ```text
@@ -110,7 +111,7 @@ server_tls = on
 server_pin = <pin>
 ```
 
-4. Write `hmi.cfg` to the settings partition with the commands above (the image replaces the whole partition: put `gsl3680.fw` in the same folder if the module needs it) and restart the screen.
+4. Write `hmi.cfg` to the settings partition with the commands above (the image replaces the whole partition: put `gsl3680.fw` in the same folder if the module needs it) and restart the screen. If `cfg\hmi.cfg` already holds your settings, leave out the `mkdir` and `Copy-Item` lines: they would replace it with the example.
 
 A line that cannot be used is shown under the top bar. A renewal of the certificate keeps the key, so the pin does not change.
 
