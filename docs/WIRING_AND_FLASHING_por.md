@@ -56,13 +56,13 @@ As imagens publicadas são compiladas com `HMI_HW_STOP_GPIO = -1`: **não há pa
 
 ## 5. Gravação do firmware
 
-Transfira `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin` e `eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256` para a mesma pasta a partir da [última release](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest) (0.2.2 à data da escrita; use os nomes mais recentes).
+Transfira `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin` e `eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256` para a mesma pasta a partir da [última release](https://github.com/JuanenRac/EH3D-NODE-BUNGARD-HMI/releases/latest) (0.2.5 à data da escrita; use os nomes mais recentes).
 
 Verifique a transferência no PowerShell. Os dois valores têm de ser iguais; caso contrário não use o ficheiro.
 
 ```powershell
-(Get-FileHash .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
-Get-Content .\eh3d-node-bungard-hmi-0.2.2-p4-complete.bin.sha256
+(Get-FileHash .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin -Algorithm SHA256).Hash.ToLower()
+Get-Content .\eh3d-node-bungard-hmi-0.2.5-p4-complete.bin.sha256
 ```
 
 Instale o esptool, ligue a placa com um cabo USB de dados e procure a porta no Gestor de Dispositivos (`COM5` é um exemplo). Se a porta não aparecer, mantenha BOOT, prima RESET e largue BOOT. `flash_id` deve responder antes de gravar.
@@ -70,7 +70,7 @@ Instale o esptool, ligue a placa com um cabo USB de dados e procure a porta no G
 ```powershell
 py -m pip install esptool
 py -m esptool --chip esp32p4 -p COM5 flash_id
-py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.2-p4-complete.bin
+py -m esptool --chip esp32p4 -p COM5 write_flash 0x0 eh3d-node-bungard-hmi-0.2.5-p4-complete.bin
 ```
 
 A imagem completa é gravada no endereço `0x0`; apaga o que o ecrã tivesse guardado (não a partição de definições em `0xC20000`). O `-app.bin` destina-se a atualizações por rede, que este ecrã ainda não faz.
@@ -93,16 +93,17 @@ Em `hmi.cfg` os comentários vão em linhas próprias. `config.bin` contém o se
 
 **A partir da próxima versão, um `server_host` terminado em `.local` exige HTTPS.** Um ecrã configurado com esse nome e sem TLS deixa de falar com o servidor depois da atualização, incluindo o botão de paragem, até ter o pin (ou se escrever um endereço privado, ou `server_plain_local = on`). Tenha à mão a paragem física. Estes passos não foram experimentados num módulo real.
 
-1. No computador do servidor, na pasta do EH3D-SERVER, crie o certificado e coloque o proxy HTTPS à frente (detalhes em `docs/DEPLOY.md` do EH3D-SERVER; use o seu nome e endereço). Edite `/etc/caddy/Caddyfile` com o mesmo nome e endereço antes de recarregar. O script mostra o **pin da chave** (44 caracteres):
+1. No computador do servidor, na pasta do EH3D-SERVER (uma cópia do repositório ou o pacote Linux descompactado de uma release; ambos têm `deploy/`), crie o certificado e coloque o proxy HTTPS à frente (detalhes em `docs/DEPLOY.md` do EH3D-SERVER; use o seu nome e endereço). Antes de recarregar, edite `/etc/caddy/Caddyfile` e coloque o mesmo nome e endereço em todos os sítios onde aparecem `cm5.local` e `192.0.2.10`, **incluindo `default_sni`**: o ecrã não envia o nome do servidor ao ligar-se e essa linha decide que certificado recebe. O script mostra o **pin da chave** (44 caracteres):
 
 ```bash
 sudo apt install caddy
 sudo sh deploy/eh3d-cert.sh cm5.local 192.0.2.10
 sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo nano /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-2. Escreva `tls_cert_file = /etc/eh3d-server/eh3d.crt` em `server.cfg` e reinicie o servidor. A página de segurança do Studio (Chaves) também mostra o pin.
+2. Escreva `tls_cert_file = /etc/eh3d-server/eh3d.crt` em `server.cfg` (o caminho que o script mostra na sua linha `server.cfg:`) e reinicie o servidor. A página de segurança do Studio (Chaves) também mostra o pin.
 3. Escreva no `hmi.cfg` do ecrã:
 
 ```text
@@ -112,7 +113,7 @@ server_tls = on
 server_pin = <pin>
 ```
 
-4. Grave o `hmi.cfg` na partição de definições com os comandos acima (a imagem substitui toda a partição: coloque `gsl3680.fw` na mesma pasta se o módulo precisar) e reinicie o ecrã.
+4. Grave o `hmi.cfg` na partição de definições com os comandos acima (a imagem substitui toda a partição: coloque `gsl3680.fw` na mesma pasta se o módulo precisar) e reinicie o ecrã. Se `cfg\hmi.cfg` já tiver as suas definições, omita as linhas `mkdir` e `Copy-Item`: substituí-lo-iam pelo exemplo.
 
 Uma linha que não possa ser usada aparece sob a barra superior. A renovação do certificado mantém a chave, pelo que o pin não muda.
 
