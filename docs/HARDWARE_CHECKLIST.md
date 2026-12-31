@@ -24,7 +24,7 @@ A value in `hmi.cfg` must stand alone on its line: a `#` comment after a value i
 | 5 | Touch Stop during a job | The machine stops at once, whatever the screen was showing | |
 | 6 | Make the job reach a tool change | The notice sounds (if switched on) and the screen asks for the tool | |
 | 7 | Cause a message (a refused move, a job error) | The message is shown in the language of `hmi.cfg` and can be dismissed | |
-| 8 | Leave the screen idle | It dims after `idle_dim_s` and wakes on touch | |
+| 8 | Leave the screen idle | It stays at `brightness_percent`: dimming (`idle_dim_s`) is not done yet | |
 | 9 | Turn the unit to portrait | The layout follows (with `orientation = auto`) | |
 | 10 | Choose a drilling file with several tools and start the job | The machine page names the model, the tool at work with its holes done, the next tool, the tools finished and the time left; the numbers move with the job | |
 | 11 | Start the confirmation of a job whose plan the server warned about | The confirmation shows the estimated time and each warning in the language of `hmi.cfg` | |
