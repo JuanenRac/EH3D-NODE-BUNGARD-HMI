@@ -82,6 +82,7 @@ Uma linha `chave = valor` em `hmi.cfg`; um valor errado é comunicado e fica a p
 | `spindle_max_rpm / spindle_rpm / spindle_over` | `24000 / 12000 / clip` | Velocidade máxima (0: nunca), pedida, `clip` ou `refuse`. |
 | `drill_format` | `ask` | Formato de ficheiros de furação que não o declaram. |
 | `hw_stop_required` | `on` | Exigir a entrada de paragem ligada. |
+| `machine_kind` | `cnc` | Tipo de máquina (`cnc`, `laser`, `pnp`): o que o ecrã lhe pode ordenar. |
 | `hw_stop_gpio` | `-1` | GPIO do botão de paragem (2..5, 28..33, 46..53); `-1`: o pino escolhido na compilação da imagem. |
 | `hw_stop_normally_open` | `off` | Contacto do botão de paragem normalmente aberto em vez de fechado. |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | Ligação inativa e idade dos dados. |
