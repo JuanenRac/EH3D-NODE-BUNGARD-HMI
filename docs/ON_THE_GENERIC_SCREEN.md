@@ -7,8 +7,8 @@ router, and it is meant to become the generic screen with a settings profile. No
   `clock_utc_offset_min`). `hmi.cfg.example` here is the generic file plus that profile.
 * The core (`core/`), the host tests of the core, the link sockets, the board, the `sdkconfig` files and the texts of the eight languages are the same files in both repositories; the
   firmware base of EH3D-COMMON copies them. Make a fix in the generic repository first.
-* Written only here, and to be written in the generic screen before this repository can shrink to its profile: the panel that moves the machine by hand (`core/jog_panel.hpp` and its
-  pages), the card under the progress bar (`core/job_card.hpp`) and their tests (`tests/test_parity.cpp`, `docs/PARITY_BUNGARD_GUI.md`).
+* The panel that moves the machine by hand (`core/jog_panel.hpp` and its pages), the card under the progress bar (`core/job_card.hpp`) and their tests (`tests/test_parity.cpp`,
+  `docs/PARITY_BUNGARD_GUI.md`) are in both repositories.
 * Copied here from the generic repository: the login of the application `hmi`, the table of refusals of the server by code in eight languages, the machines of the plugins on the fleet
   page and the page of the settings of the server drawn from its contract (`docs/SETTINGS_CONTRACT.md`). Not copied yet: the lines of the connection settings (`server_user`,
   `server_password`, `server_timeout_s`, `server_retries`, `server_mdns`) in `hmi.cfg.example`, although the core reads them.
