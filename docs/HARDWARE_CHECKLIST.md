@@ -24,7 +24,7 @@ A value in `hmi.cfg` must stand alone on its line: a `#` comment after a value i
 | 5 | Touch Stop during a job | The machine stops at once, whatever the screen was showing | |
 | 6 | Make the job reach a tool change | The notice sounds (if switched on) and the screen asks for the tool | |
 | 7 | Cause a message (a refused move, a job error) | The message is shown in the language of `hmi.cfg` and can be dismissed | |
-| 8 | Leave the screen idle | It dims after `idle_dim_s` and wakes on touch | |
+| 8 | Leave the screen idle | It stays at `brightness_percent`: dimming (`idle_dim_s`) is not done yet | |
 | 9 | Turn the unit to portrait | The layout follows (with `orientation = auto`) | |
 | 10 | Choose a drilling file with several tools and start the job | The machine page names the model, the tool at work with its holes done, the next tool, the tools finished and the time left; the numbers move with the job | |
 | 11 | Start the confirmation of a job whose plan the server warned about | The confirmation shows the estimated time and each warning in the language of `hmi.cfg` | |
@@ -36,7 +36,7 @@ A value in `hmi.cfg` must stand alone on its line: a `#` comment after a value i
 | 17 | With a job running (or the hardware stop pressed), press an arrow of the panel | The screen refuses and says why; nothing moves | |
 | 18 | With an ATC model, give two tools the same place in "Positions in the bar", then touch Start | The start is refused and the screen names the tool and the shared place; with the places right the job starts | |
 | 19 | With an ATC model, run a drilling and a routing job against a server that does not take the bar | The job is sent again without it and a red line says the tool changes were not chained; the tools are in the bar in the order of the job | |
-| 20 | With the login of an administrator (`server_user`) open the settings page | The block "Server settings" says the values are read from the server and lists 183 settings in 18 groups with their values; reading the answer (some 250 KB) does not reset the screen or stall the touch | |
+| 20 | With the login of an administrator (`server_user`) open the settings page | The block "Server settings" says the values are read from the server and lists 185 settings in 18 groups with their values; reading the answer (some 250 KB) does not reset the screen or stall the touch | |
 | 21 | Use the login of an operator (or only the `token`) and restart | The block shows the copy the screen carries, read only, without values, and says that the server gives its settings to an administrator only | |
 | 22 | Set the language to Japanese, then to Chinese | The labels are drawn in that language without boxes | |
 | 23 | Put a proxy page or another service on the address of the server | The block shows the copy, nothing is changed and no token goes to the other service | |

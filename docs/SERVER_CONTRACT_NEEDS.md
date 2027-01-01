@@ -52,5 +52,5 @@ All of these are optional; a missing one is a dash on the card of the work in ha
 
 ## What the screen cannot do yet
 
-The moves of the panel to move the machine by hand have no route on the server: they wait for the link to the node. When that link exists, the orders are relative moves
-(`dx`, `dy`, `dz` in mm, Z positive downwards, and a feed in mm per minute); the screen already works them out and passes them through the gate.
+The moves of the panel to move the machine by hand are sent to the server (`POST /api/v1/work/machines/:id/jog`), one request for each axis and stretch, after the gate. This has been
+tested against a simulated server only: no machine has been moved with it.
