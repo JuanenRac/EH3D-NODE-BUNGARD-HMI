@@ -83,7 +83,7 @@ GET  /api/v1/settings/values
 | `drill_format` | `ask` | 形式を宣言しない穴あけファイルの形式。 |
 | `hw_stop_required` | `on` | 停止入力の配線を必須にする。 |
 | `machine_kind` | `cnc` | 機械の種類（`cnc`、`laser`、`pnp`）。画面が指示できる内容が決まります。 |
-| `hw_stop_gpio` | `-1` | 停止ボタンの GPIO（2..5、28..33、46..53）。`-1`: イメージのビルド時に選んだピン。 |
+| `hw_stop_gpio` | `-1` | 停止ボタンの GPIO（2..5、28..33、46..53）。`-1`: イメージのビルド時に選んだピン。このピンの一覧は未確認です。実際の基板で、モジュールの回路図と照らして確認してください。 |
 | `hw_stop_normally_open` | `off` | 停止ボタンの接点が常時閉ではなく常時開。 |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | リンクの無通信とデータの古さ。 |
 | `stop_retries / stop_retry_ms` | `10 / 1000` | 届かなかった停止の再試行。 |

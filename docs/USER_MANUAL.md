@@ -83,7 +83,7 @@ One `key = value` per line in `hmi.cfg`; a wrong value is reported and the safe 
 | `drill_format` | `ask` | Format of drilling files that declare none. |
 | `hw_stop_required` | `on` | Require the wired stop input. |
 | `machine_kind` | `cnc` | Kind of machine (`cnc`, `laser`, `pnp`): what the screen may order on it. |
-| `hw_stop_gpio` | `-1` | GPIO of the stop button (2..5, 28..33, 46..53); `-1`: the pin the image was built with. |
+| `hw_stop_gpio` | `-1` | GPIO of the stop button (2..5, 28..33, 46..53); `-1`: the pin the image was built with. The list of pins has not been confirmed: check it against the schematic of the module, on a board. |
 | `hw_stop_normally_open` | `off` | Stop button contact normally open instead of normally closed. |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | Idle link and age of data. |
 | `stop_retries / stop_retry_ms` | `10 / 1000` | Retries of a stop that did not arrive. |

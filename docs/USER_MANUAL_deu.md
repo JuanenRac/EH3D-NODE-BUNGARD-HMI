@@ -83,7 +83,7 @@ Je Zeile `Schlüssel = Wert` in `hmi.cfg`; ein falscher Wert wird gemeldet und d
 | `drill_format` | `ask` | Format für Bohrdateien ohne Angabe. |
 | `hw_stop_required` | `on` | Verdrahteten Stoppeingang verlangen. |
 | `machine_kind` | `cnc` | Art der Maschine (`cnc`, `laser`, `pnp`): was der Bildschirm ihr befehlen darf. |
-| `hw_stop_gpio` | `-1` | GPIO des Stopptasters (2..5, 28..33, 46..53); `-1`: der beim Bauen des Images gewählte Pin. |
+| `hw_stop_gpio` | `-1` | GPIO des Stopptasters (2..5, 28..33, 46..53); `-1`: der beim Bauen des Images gewählte Pin. Die Liste der Pins ist nicht bestätigt: an einer Platine mit dem Schaltplan des Moduls prüfen. |
 | `hw_stop_normally_open` | `off` | Stopptaster als Schließer statt als Öffner. |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | Verbindungsleerlauf und Datenalter. |
 | `stop_retries / stop_retry_ms` | `10 / 1000` | Wiederholungen eines nicht angekommenen Stopps. |

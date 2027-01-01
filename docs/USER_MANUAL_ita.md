@@ -83,7 +83,7 @@ Una riga `chiave = valore` in `hmi.cfg`; un valore errato è segnalato e resta i
 | `drill_format` | `ask` | Formato dei file di foratura che non lo dichiarano. |
 | `hw_stop_required` | `on` | Richiedere l'ingresso di arresto cablato. |
 | `machine_kind` | `cnc` | Tipo di macchina (`cnc`, `laser`, `pnp`): cosa lo schermo può ordinarle. |
-| `hw_stop_gpio` | `-1` | GPIO del pulsante di arresto (2..5, 28..33, 46..53); `-1`: il pin scelto alla compilazione dell'immagine. |
+| `hw_stop_gpio` | `-1` | GPIO del pulsante di arresto (2..5, 28..33, 46..53); `-1`: il pin scelto alla compilazione dell'immagine. L'elenco dei pin non è confermato: verificarlo su una scheda con lo schema del modulo. |
 | `hw_stop_normally_open` | `off` | Contatto del pulsante di arresto normalmente aperto invece che chiuso. |
 | `link_idle_ms / stale_after_s` | `3000 / 15` | Collegamento inattivo ed età dei dati. |
 | `stop_retries / stop_retry_ms` | `10 / 1000` | Nuovi tentativi di un arresto non arrivato. |
