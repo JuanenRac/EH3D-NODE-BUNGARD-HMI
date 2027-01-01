@@ -428,7 +428,7 @@ static void the_write_request() {
     Json j;
     CHECK(parse_json(write_request(sw, SValue::of_text("quote\" and \\ and \n"), true).body, j) && j.str("key") == "slice_enabled" && j.str("value") == "quote\" and \\ and \n");  // what is sent is JSON
     // a key that is none of the 20 never gets a body, because the screen does not even try (see the policy tests)
-    const std::string wire_text = wire(on, "10.0.0.5:18200", "tok", "eh3d-node-hmi-gui/0.1.1");
+    const std::string wire_text = wire(on, "10.0.0.5:18200", "tok", "eh3d-node-bungard-hmi/0.1.1");
     CHECK(has(wire_text, "PUT /api/v1/auth/policy HTTP/1.1") && has(wire_text, "Content-Type: application/json") && has(wire_text, "Authorization: Bearer tok"));
     CHECK(retry_allowed("PUT", CallError::NoAnswer, 0) && retry_allowed("PUT", CallError::Broke, 0));  // the same change twice is the same change
 }
@@ -1233,7 +1233,7 @@ static void etag_and_not_modified() {
     // the request on the wire
     const Request lr = cache.request();
     CHECK(lr.method == "GET" && lr.path == "/api/v1/settings/values" && lr.body.empty());
-    const std::string with_tag = wire(lr, "10.0.0.5", "tok", "eh3d-node-hmi-gui/0.1.1", "\"abc123\"");
+    const std::string with_tag = wire(lr, "10.0.0.5", "tok", "eh3d-node-bungard-hmi/0.1.1", "\"abc123\"");
     CHECK(has(with_tag, "GET /api/v1/settings/values HTTP/1.1\r\n") && has(with_tag, "If-None-Match: \"abc123\"\r\n") && has(with_tag, "Authorization: Bearer tok\r\n"));
     CHECK(!has(wire(lr, "h", "t"), "If-None-Match"));
     CHECK(!has(wire(lr, "h", "t", "", "abc"), "If-None-Match") && !has(wire(lr, "h", "t", "", "\"a\r\nX: y\""), "If-None-Match"));  // not a tag: never sent

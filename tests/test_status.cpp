@@ -210,9 +210,9 @@ static void the_question_of_the_gate() {
 }
 
 static void the_identification() {
-    CHECK(client_id("eh3d-node-hmi-gui", "0.0.5") == "eh3d-node-hmi-gui/0.0.5" && client_id("x", "") == "x");
-    const std::string w = wire(fleet_request(), "h:18200", "tok-1234", client_id("eh3d-node-hmi-gui", "0.0.5"));
-    CHECK(has(w, "User-Agent: eh3d-node-hmi-gui/0.0.5\r\n") && has(w, "X-EH3D-Client: eh3d-node-hmi-gui/0.0.5\r\n"));
+    CHECK(client_id("eh3d-node-bungard-hmi", "0.0.5") == "eh3d-node-bungard-hmi/0.0.5" && client_id("x", "") == "x");
+    const std::string w = wire(fleet_request(), "h:18200", "tok-1234", client_id("eh3d-node-bungard-hmi", "0.0.5"));
+    CHECK(has(w, "User-Agent: eh3d-node-bungard-hmi/0.0.5\r\n") && has(w, "X-EH3D-Client: eh3d-node-bungard-hmi/0.0.5\r\n"));
     CHECK(w.find("\r\n\r\n") == w.size() - 4 && has(w, "Authorization: Bearer tok-1234\r\n"));
     CHECK(!has(wire(fleet_request(), "h", "t"), "X-EH3D-Client"));  // no name given, no header
     CHECK(firmware_label("0.0.5", Lang::En) == "Firmware 0.0.5" && has(firmware_label("0.0.5", Lang::Zh), "固件"));
